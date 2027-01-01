@@ -202,7 +202,7 @@ export default function ScholarshipsPage({
                       {lang === 'en' ? 'Seminarian Scholarship Application' : 'Solicitud de beca para seminaristas'}
                     </summary>
                     <div className="mt-5">
-                      <SeminarianApplicationForm lang={lang} />
+                      <SeminarianApplicationForm lang={lang} onFeedbackClick={onFeedbackClick} />
                     </div>
                   </details>
                 </div>
