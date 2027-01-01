@@ -40,6 +40,7 @@ import NewslettersPage from './pages/NewslettersPage';
 import DonatePage from './pages/DonatePage';
 import ContactPage from './pages/ContactPage';
 import HomePage from './pages/HomePage';
+import type { ContactFormPrefill } from './types';
 const scholarshipHeritageImg = new URL('./assets/images/scholarship_heritage_1784081435433.jpg', import.meta.url).href;
 
 // Define the interface for the bilingual content
@@ -189,6 +190,7 @@ export default function App() {
   const [lang, setLang] = useState<'en' | 'es'>('en');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [currentSection, setCurrentSection] = useState<'home' | 'about' | 'legacy' | 'scholarships' | 'gallery' | 'newsletters' | 'donate' | 'contact'>('home');
+  const [contactPrefill, setContactPrefill] = useState<ContactFormPrefill | null>(null);
 
 
 
@@ -549,7 +551,10 @@ export default function App() {
                 lang={lang}
                 EditableText={EditableText}
                 heritageImage={scholarshipHeritageImg}
-                onFeedbackClick={() => scrollToSection('contact')}
+                onFeedbackClick={(prefill) => {
+                  setContactPrefill(prefill);
+                  scrollToSection('contact');
+                }}
               />
             )}
 
@@ -560,7 +565,13 @@ export default function App() {
 
             <DonatePage isActive={currentSection === 'donate'} EditableText={EditableText} />
 
-            <ContactPage lang={lang} isActive={currentSection === 'contact'} EditableText={EditableText} getText={getText} />
+            <ContactPage
+              lang={lang}
+              isActive={currentSection === 'contact'}
+              EditableText={EditableText}
+              getText={getText}
+              feedbackPrefill={contactPrefill}
+            />
 
           </div>
 

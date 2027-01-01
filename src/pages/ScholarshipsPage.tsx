@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import ScholarshipApplicationPacket from '../components/ScholarshipApplicationPacket';
 import SeminarianApplicationForm from '../components/SeminarianApplicationForm';
+import type { ContactFormPrefill } from '../types';
 import {
   Award,
   Calendar,
@@ -15,7 +16,7 @@ interface ScholarshipsPageProps {
   lang: 'en' | 'es';
   EditableText: ComponentType<{ path: string }>;
   heritageImage: string;
-  onFeedbackClick: () => void;
+  onFeedbackClick: (prefill: ContactFormPrefill) => void;
 }
 
 export default function ScholarshipsPage({

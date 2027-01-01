@@ -1,13 +1,15 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { CheckCircle, Printer, RefreshCw, Send } from 'lucide-react';
 import ScholarshipApplicationForm from './ScholarshipApplicationForm';
 import VolunteerServiceForm from './VolunteerServiceForm';
+import type { ContactFormPrefill } from '../types';
 
 const copy = {
   en: {
     print: 'Print / Save complete application as PDF',
     submit: 'Submit complete application',
     feedback: 'Feedback on the application process',
+    feedbackSubject: 'Scholarship application process feedback',
     submitting: 'Submitting…',
     success: 'Your application was submitted. You can print a copy for your records.',
     error: 'The application could not be submitted. Please try again or email info@sjbef.org.',
@@ -16,6 +18,7 @@ const copy = {
     print: 'Imprimir / Guardar solicitud completa como PDF',
     submit: 'Enviar solicitud completa',
     feedback: 'Comentarios sobre el proceso de solicitud',
+    feedbackSubject: 'Comentarios sobre el proceso de solicitud de beca',
     submitting: 'Enviando…',
     success: 'Su solicitud fue enviada. Puede imprimir una copia para sus archivos.',
     error: 'No se pudo enviar la solicitud. Inténtelo de nuevo o escriba a info@sjbef.org.',
@@ -27,12 +30,26 @@ export default function ScholarshipApplicationPacket({
   onFeedbackClick,
 }: {
   lang: 'en' | 'es';
-  onFeedbackClick: () => void;
+  onFeedbackClick: (prefill: ContactFormPrefill) => void;
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [isSending, setIsSending] = useState(false);
   const [wasSubmitted, setWasSubmitted] = useState(false);
   const [submissionError, setSubmissionError] = useState('');
   const text = copy[lang];
+
+  const handleFeedbackClick = () => {
+    const formData = formRef.current ? new FormData(formRef.current) : null;
+    const name = formData?.get('applicant-name')?.toString().trim();
+    const email = formData?.get('student-email')?.toString().trim();
+
+    onFeedbackClick({
+      ...(name ? { name } : {}),
+      ...(email ? { email } : {}),
+      subject: text.feedbackSubject,
+      affiliation: 'Student',
+    });
+  };
 
   const handlePrint = () => {
     const cleanup = () => {
@@ -76,6 +93,7 @@ export default function ScholarshipApplicationPacket({
 
   return (
     <form
+      ref={formRef}
       name="scholarship-package"
       method="POST"
       data-netlify="true"
@@ -119,7 +137,7 @@ export default function ScholarshipApplicationPacket({
           </button>
           <button
             type="button"
-            onClick={onFeedbackClick}
+            onClick={handleFeedbackClick}
             className="inline-flex items-center justify-center rounded-xl border border-brand-teal px-5 py-3 text-sm font-bold text-brand-teal transition hover:bg-brand-teal/5"
           >
             {text.feedback}
