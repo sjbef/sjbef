@@ -10,6 +10,7 @@ const copy = {
     firstName: 'First name',
     middleName: 'Middle name',
     lastName: 'Last name',
+    email: 'Email address',
     address: 'Home address',
     city: 'City',
     state: 'State',
@@ -66,6 +67,7 @@ const copy = {
     firstName: 'Nombre',
     middleName: 'Segundo nombre',
     lastName: 'Apellido',
+    email: 'Correo electrónico',
     address: 'Dirección particular',
     city: 'Ciudad',
     state: 'Estado',
@@ -124,7 +126,7 @@ interface FieldProps {
   name: string;
   label: string;
   required?: boolean;
-  type?: 'text' | 'tel' | 'number';
+  type?: 'text' | 'email' | 'tel' | 'number';
   wide?: boolean;
   min?: number;
 }
@@ -218,9 +220,11 @@ export default function SeminarianApplicationForm({
       .map((field) => formData?.get(field)?.toString().trim() ?? '')
       .filter(Boolean)
       .join(' ');
+    const email = formData?.get('email')?.toString().trim();
 
     onFeedbackClick({
       ...(name ? { name } : {}),
+      ...(email ? { email } : {}),
       subject: text.feedbackSubject,
       affiliation: 'Student',
     });
@@ -283,6 +287,7 @@ export default function SeminarianApplicationForm({
             <Field name="first-name" label={label('firstName')} required />
             <Field name="middle-name" label={label('middleName')} />
             <Field name="last-name" label={label('lastName')} required wide />
+            <Field name="email" label={label('email')} type="email" />
             <Field name="home-address" label={label('address')} required wide />
             <Field name="home-city" label={label('city')} required />
             <Field name="home-state" label={label('state')} required />
