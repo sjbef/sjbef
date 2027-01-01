@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import ScholarshipApplicationPacket from '../components/ScholarshipApplicationPacket';
 import SeminarianApplicationForm from '../components/SeminarianApplicationForm';
+import type { ContactFormPrefill } from '../types';
 import {
   Award,
   Calendar,
@@ -15,9 +16,15 @@ interface ScholarshipsPageProps {
   lang: 'en' | 'es';
   EditableText: ComponentType<{ path: string }>;
   heritageImage: string;
+  onFeedbackClick: (prefill: ContactFormPrefill) => void;
 }
 
-export default function ScholarshipsPage({ lang, EditableText, heritageImage }: ScholarshipsPageProps) {
+export default function ScholarshipsPage({
+  lang,
+  EditableText,
+  heritageImage,
+  onFeedbackClick,
+}: ScholarshipsPageProps) {
   const openApplication = (id: string) => {
     const application = document.getElementById(id);
     if (application instanceof HTMLDetailsElement) application.open = true;
@@ -188,14 +195,14 @@ export default function ScholarshipsPage({ lang, EditableText, heritageImage }: 
                         ? 'Complete and submit both parts together. The volunteer summary prints as page 2.'
                         : 'Complete y envíe ambas partes juntas. El resumen de servicio voluntario se imprime en la página 2.'}
                     </p>
-                    <ScholarshipApplicationPacket lang={lang} />
+                    <ScholarshipApplicationPacket lang={lang} onFeedbackClick={onFeedbackClick} />
                   </details>
                   <details id="seminarian-scholarship-application" className="scholarship-form-accordion scroll-mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                     <summary className="cursor-pointer font-serif text-lg font-bold text-brand-blue">
                       {lang === 'en' ? 'Seminarian Scholarship Application' : 'Solicitud de beca para seminaristas'}
                     </summary>
                     <div className="mt-5">
-                      <SeminarianApplicationForm lang={lang} />
+                      <SeminarianApplicationForm lang={lang} onFeedbackClick={onFeedbackClick} />
                     </div>
                   </details>
                 </div>

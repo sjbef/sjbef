@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { CheckCircle, Printer, RefreshCw, Send } from 'lucide-react';
+import type { ContactFormPrefill } from '../types';
 
 const copy = {
   en: {
@@ -9,6 +10,7 @@ const copy = {
     firstName: 'First name',
     middleName: 'Middle name',
     lastName: 'Last name',
+    email: 'Email address',
     address: 'Home address',
     city: 'City',
     state: 'State',
@@ -50,6 +52,8 @@ const copy = {
     requiredNote: '* Required field',
     print: 'Print / Save as PDF',
     submit: 'Submit seminarian application',
+    feedback: 'Feedback on the application process',
+    feedbackSubject: 'Seminarian scholarship application feedback',
     submitting: 'Submitting…',
     success: 'Your application was submitted. You can print a copy for your records.',
     error: 'The application could not be submitted. Please try again or email info@sjbef.org.',
@@ -63,6 +67,7 @@ const copy = {
     firstName: 'Nombre',
     middleName: 'Segundo nombre',
     lastName: 'Apellido',
+    email: 'Correo electrónico',
     address: 'Dirección particular',
     city: 'Ciudad',
     state: 'Estado',
@@ -104,6 +109,8 @@ const copy = {
     requiredNote: '* Campo obligatorio',
     print: 'Imprimir / Guardar como PDF',
     submit: 'Enviar solicitud para seminarista',
+    feedback: 'Comentarios sobre el proceso de solicitud',
+    feedbackSubject: 'Comentarios sobre la solicitud de beca para seminaristas',
     submitting: 'Enviando…',
     success: 'Su solicitud fue enviada. Puede imprimir una copia para sus archivos.',
     error: 'No se pudo enviar la solicitud. Inténtelo de nuevo o escriba a info@sjbef.org.',
@@ -119,7 +126,7 @@ interface FieldProps {
   name: string;
   label: string;
   required?: boolean;
-  type?: 'text' | 'tel' | 'number';
+  type?: 'text' | 'email' | 'tel' | 'number';
   wide?: boolean;
   min?: number;
 }
@@ -190,7 +197,14 @@ function RadioChoices({
   );
 }
 
-export default function SeminarianApplicationForm({ lang }: { lang: Language }) {
+export default function SeminarianApplicationForm({
+  lang,
+  onFeedbackClick,
+}: {
+  lang: Language;
+  onFeedbackClick: (prefill: ContactFormPrefill) => void;
+}) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [member, setMember] = useState('');
   const [studyYear, setStudyYear] = useState('');
   const [previousAid, setPreviousAid] = useState('');
@@ -199,6 +213,22 @@ export default function SeminarianApplicationForm({ lang }: { lang: Language }) 
   const [submissionError, setSubmissionError] = useState('');
   const text = copy[lang];
   const label = (key: CopyKey) => text[key];
+
+  const handleFeedbackClick = () => {
+    const formData = formRef.current ? new FormData(formRef.current) : null;
+    const name = ['first-name', 'middle-name', 'last-name']
+      .map((field) => formData?.get(field)?.toString().trim() ?? '')
+      .filter(Boolean)
+      .join(' ');
+    const email = formData?.get('email')?.toString().trim();
+
+    onFeedbackClick({
+      ...(name ? { name } : {}),
+      ...(email ? { email } : {}),
+      subject: text.feedbackSubject,
+      affiliation: 'Student',
+    });
+  };
 
   const handlePrint = () => {
     const cleanup = () => document.body.classList.remove('print-seminarian-application');
@@ -239,6 +269,7 @@ export default function SeminarianApplicationForm({ lang }: { lang: Language }) 
       </header>
 
       <form
+        ref={formRef}
         name="seminarian-application"
         method="POST"
         data-netlify="true"
@@ -256,6 +287,7 @@ export default function SeminarianApplicationForm({ lang }: { lang: Language }) 
             <Field name="first-name" label={label('firstName')} required />
             <Field name="middle-name" label={label('middleName')} />
             <Field name="last-name" label={label('lastName')} required wide />
+            <Field name="email" label={label('email')} type="email" />
             <Field name="home-address" label={label('address')} required wide />
             <Field name="home-city" label={label('city')} required />
             <Field name="home-state" label={label('state')} required />
@@ -334,13 +366,20 @@ export default function SeminarianApplicationForm({ lang }: { lang: Language }) 
           <p className="text-xs text-gray-500">{label('requiredNote')}</p>
           {wasSubmitted && <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700" role="status"><CheckCircle className="h-4 w-4" />{label('success')}</p>}
           {submissionError && <p className="text-sm text-red-700" role="alert">{label('error')} {submissionError}</p>}
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <button type="button" onClick={handlePrint} className="inline-flex items-center justify-center gap-2 rounded-xl border border-brand-blue px-5 py-3 text-sm font-bold text-brand-blue hover:bg-brand-blue/5">
               <Printer className="h-4 w-4" />{label('print')}
             </button>
             <button type="submit" disabled={isSending} className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-coral px-5 py-3 text-sm font-bold text-white hover:bg-brand-coral/95 disabled:cursor-wait disabled:opacity-70">
               {isSending ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               {isSending ? label('submitting') : label('submit')}
+            </button>
+            <button
+              type="button"
+              onClick={handleFeedbackClick}
+              className="inline-flex items-center justify-center rounded-xl border border-brand-teal px-5 py-3 text-sm font-bold text-brand-teal transition hover:bg-brand-teal/5"
+            >
+              {label('feedback')}
             </button>
           </div>
         </div>

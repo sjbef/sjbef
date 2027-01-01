@@ -1,14 +1,16 @@
 import { useEffect, useState, type FormEvent, type ComponentType } from 'react';
 import { Building, Check, Mail, MapPin, Phone, RefreshCw, Send } from 'lucide-react';
+import type { ContactFormPrefill } from '../types';
 
 interface ContactPageProps {
   lang: 'en' | 'es';
   isActive: boolean;
   EditableText: ComponentType<{ path: string }>;
   getText: (path: string, targetLang: 'en' | 'es') => string;
+  feedbackPrefill: ContactFormPrefill | null;
 }
 
-export default function ContactPage({ lang, isActive, EditableText, getText }: ContactPageProps) {
+export default function ContactPage({ lang, isActive, EditableText, getText, feedbackPrefill }: ContactPageProps) {
   const [contactForm, setContactForm] = useState({
     name: '',
     email: '',
@@ -59,6 +61,19 @@ export default function ContactPage({ lang, isActive, EditableText, getText }: C
       return () => clearTimeout(timer);
     }
   }, [contactSuccess]);
+
+  useEffect(() => {
+    if (!feedbackPrefill) return;
+
+    setContactForm((current) => ({
+      ...current,
+      name: feedbackPrefill.name?.trim() || current.name,
+      email: feedbackPrefill.email?.trim() || current.email,
+      subject: feedbackPrefill.subject?.trim() || current.subject,
+      affiliation: feedbackPrefill.affiliation ?? current.affiliation,
+    }));
+    setContactError(false);
+  }, [feedbackPrefill]);
 
   return (
     <div className={isActive ? '' : 'hidden'}>
