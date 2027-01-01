@@ -42,6 +42,35 @@ import ContactPage from './pages/ContactPage';
 import HomePage from './pages/HomePage';
 import type { ContactFormPrefill } from './types';
 const scholarshipHeritageImg = new URL('./assets/images/scholarship_heritage_1784081435433.jpg', import.meta.url).href;
+const CONTACT_PREFILL_STORAGE_KEY = 'sjbef-contact-feedback-prefill';
+
+function getInitialContactPrefill(): ContactFormPrefill | null {
+  if (new URLSearchParams(window.location.search).get('section') !== 'contact') return null;
+
+  try {
+    const stored = window.sessionStorage.getItem(CONTACT_PREFILL_STORAGE_KEY);
+    if (!stored) return null;
+
+    const parsed: unknown = JSON.parse(stored);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      throw new Error('Stored contact feedback data is invalid.');
+    }
+
+    const values = parsed as Record<string, unknown>;
+    const prefill: ContactFormPrefill = {};
+    for (const key of ['name', 'email', 'subject'] as const) {
+      if (typeof values[key] === 'string') prefill[key] = values[key];
+    }
+    const affiliation = values.affiliation;
+    if (affiliation === 'Parent' || affiliation === 'Teacher' || affiliation === 'Student' || affiliation === 'Community') {
+      prefill.affiliation = affiliation;
+    }
+    return Object.keys(prefill).length > 0 ? prefill : null;
+  } catch (error) {
+    console.error('Failed to restore contact feedback form data.', error);
+    return null;
+  }
+}
 
 // Define the interface for the bilingual content
 interface TranslationSet {
@@ -189,8 +218,20 @@ export default function App() {
   const content = initialContent as ContentConfig;
   const [lang, setLang] = useState<'en' | 'es'>('en');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [currentSection, setCurrentSection] = useState<'home' | 'about' | 'legacy' | 'scholarships' | 'gallery' | 'newsletters' | 'donate' | 'contact'>('home');
-  const [contactPrefill, setContactPrefill] = useState<ContactFormPrefill | null>(null);
+  const [currentSection, setCurrentSection] = useState<'home' | 'about' | 'legacy' | 'scholarships' | 'gallery' | 'newsletters' | 'donate' | 'contact'>(() =>
+    new URLSearchParams(window.location.search).get('section') === 'contact' ? 'contact' : 'home',
+  );
+  const [contactPrefill, setContactPrefill] = useState<ContactFormPrefill | null>(getInitialContactPrefill);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('section') === 'contact') {
+      try {
+        window.sessionStorage.removeItem(CONTACT_PREFILL_STORAGE_KEY);
+      } catch (error) {
+        console.error('Failed to clear contact feedback form data.', error);
+      }
+    }
+  }, []);
 
 
 
@@ -552,8 +593,28 @@ export default function App() {
                 EditableText={EditableText}
                 heritageImage={scholarshipHeritageImg}
                 onFeedbackClick={(prefill) => {
-                  setContactPrefill(prefill);
-                  scrollToSection('contact');
+                  const feedbackWindow = window.open('about:blank', '_blank');
+                  if (!feedbackWindow) {
+                    window.alert(lang === 'en'
+                      ? 'Your application is still open. Allow pop-ups to open feedback in a new tab, then try again.'
+                      : 'Su solicitud sigue abierta. Permita las ventanas emergentes para abrir los comentarios en otra pestaña e inténtelo de nuevo.');
+                    return;
+                  }
+
+                  try {
+                    feedbackWindow.sessionStorage.setItem(CONTACT_PREFILL_STORAGE_KEY, JSON.stringify(prefill));
+                    feedbackWindow.opener = null;
+                    const contactUrl = new URL(window.location.href);
+                    contactUrl.searchParams.set('section', 'contact');
+                    contactUrl.hash = '';
+                    feedbackWindow.location.replace(contactUrl.toString());
+                  } catch (error) {
+                    feedbackWindow.close();
+                    console.error('Failed to open contact feedback in a new tab.', error);
+                    window.alert(lang === 'en'
+                      ? 'Your application is still open, but feedback could not be opened in another tab. Please try again.'
+                      : 'Su solicitud sigue abierta, pero no se pudieron abrir los comentarios en otra pestaña. Inténtelo de nuevo.');
+                  }
                 }}
               />
             )}
