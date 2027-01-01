@@ -545,7 +545,12 @@ export default function App() {
 
             {/* SCHOLARSHIPS & ACTIVE FORMS */}
             {currentSection === 'scholarships' && (
-              <ScholarshipsPage lang={lang} EditableText={EditableText} heritageImage={scholarshipHeritageImg} />
+              <ScholarshipsPage
+                lang={lang}
+                EditableText={EditableText}
+                heritageImage={scholarshipHeritageImg}
+                onFeedbackClick={() => scrollToSection('contact')}
+              />
             )}
 
 

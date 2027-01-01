@@ -7,6 +7,7 @@ const copy = {
   en: {
     print: 'Print / Save complete application as PDF',
     submit: 'Submit complete application',
+    feedback: 'Feedback on the application process',
     submitting: 'Submitting…',
     success: 'Your application was submitted. You can print a copy for your records.',
     error: 'The application could not be submitted. Please try again or email info@sjbef.org.',
@@ -14,13 +15,20 @@ const copy = {
   es: {
     print: 'Imprimir / Guardar solicitud completa como PDF',
     submit: 'Enviar solicitud completa',
+    feedback: 'Comentarios sobre el proceso de solicitud',
     submitting: 'Enviando…',
     success: 'Su solicitud fue enviada. Puede imprimir una copia para sus archivos.',
     error: 'No se pudo enviar la solicitud. Inténtelo de nuevo o escriba a info@sjbef.org.',
   },
 } as const;
 
-export default function ScholarshipApplicationPacket({ lang }: { lang: 'en' | 'es' }) {
+export default function ScholarshipApplicationPacket({
+  lang,
+  onFeedbackClick,
+}: {
+  lang: 'en' | 'es';
+  onFeedbackClick: () => void;
+}) {
   const [isSending, setIsSending] = useState(false);
   const [wasSubmitted, setWasSubmitted] = useState(false);
   const [submissionError, setSubmissionError] = useState('');
@@ -92,7 +100,7 @@ export default function ScholarshipApplicationPacket({ lang }: { lang: 'en' | 'e
           </p>
         )}
         {submissionError && <p className="text-sm text-red-700" role="alert">{text.error} {submissionError}</p>}
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <button
             type="button"
             onClick={handlePrint}
@@ -108,6 +116,13 @@ export default function ScholarshipApplicationPacket({ lang }: { lang: 'en' | 'e
           >
             {isSending ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             {isSending ? text.submitting : text.submit}
+          </button>
+          <button
+            type="button"
+            onClick={onFeedbackClick}
+            className="inline-flex items-center justify-center rounded-xl border border-brand-teal px-5 py-3 text-sm font-bold text-brand-teal transition hover:bg-brand-teal/5"
+          >
+            {text.feedback}
           </button>
         </div>
       </div>
